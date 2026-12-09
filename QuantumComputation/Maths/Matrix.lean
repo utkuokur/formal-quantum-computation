@@ -12,6 +12,8 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
+
+Modified for QLP-Bench (2026-12-09): ported to Lean, Mathlib and Physlib v4.36.0.
 -/
 module
 
@@ -79,16 +81,12 @@ theorem isStarProjection_of_const [Fintype n] [Semiring α] [StarRing α] (k : �
   isSelfAdjoint := isSelfAdjoint_of_const _ h2
 
 /-- A more general version of `Matrix.PosSemidef.conjTranspose_mul_mul_same` without
-`[Finite m]`. -/
+`[Finite m]`. Since Mathlib v4.36 that lemma has this generality; the name is kept for the
+uses below. -/
 lemma PosSemidef.conjTranspose_mul_mul_same' [Ring α] [PartialOrder α] [StarRing α] [Fintype n]
     {A : Matrix n n α} (hA : A.PosSemidef) (B : Matrix n m α) :
-    (Bᴴ * A * B).PosSemidef := by
-  refine ⟨isHermitian_conjTranspose_mul_mul B hA.1, fun x ↦ ?_⟩
-  simpa only [Finsupp.sum, dotProduct, mulVec, Pi.star_apply, Finset.mul_sum, Finset.sum_mul,
-    mul_assoc, Finset.univ_eq_attach, mul_apply, conjTranspose_apply, submatrix_apply, id_eq,
-    ← Finset.sum_attach x.support] using
-    (hA.conjTranspose_mul_mul_same
-      (B.submatrix id ((↑) : x.support → m))).dotProduct_mulVec_nonneg (fun i ↦ x i)
+    (Bᴴ * A * B).PosSemidef :=
+  hA.conjTranspose_mul_mul_same B
 
 /-- A more general version of `Matrix.PosSemidef.mul_mul_conjTranspose_same` without
 `[Finite m]`. -/
@@ -141,34 +139,11 @@ theorem trace_of_isEmpty {R n α : Type*} [Star R] [TrivialStar R] [Fintype n] [
     (A : HermitianMat n α) : A.trace = 0 := by
   simp [Subsingleton.elim A 0]
 
-@[simp]
-theorem trace_sum {ι n : Type*} [Fintype n] (s : Finset ι)
-    (f : ι → HermitianMat n ℂ) :
-    (∑ i ∈ s, f i).trace = ∑ i ∈ s, (f i).trace :=
-  map_sum (AddMonoidHom.mk' HermitianMat.trace HermitianMat.trace_add) f s
-
 section diagonal
 variable {n 𝕜 : Type*} [DecidableEq n] [RCLike 𝕜]
 
 lemma smul_one_eq_diagonal (c : ℝ) : c • (1 : HermitianMat n 𝕜) = diagonal 𝕜 (fun _ => c) := by
   ext : 1; simp [← Matrix.smul_one_eq_diagonal]
-
-@[simp]
-lemma diagonal_eq_zero {f : n → ℝ} : diagonal 𝕜 f = 0 ↔ f = 0 := by
-  simp [HermitianMat.ext_iff, funext_iff]
-
-@[simp]
-lemma diagonal_eq_one {f : n → ℝ} : diagonal 𝕜 f = 1 ↔ f = 1 := by
-  simp [HermitianMat.ext_iff, funext_iff]
-
-@[simp, gcongr]
-lemma diagonal_le_diagonal {f g : n → ℝ} : diagonal 𝕜 f ≤ diagonal 𝕜 g ↔ f ≤ g := by
-  rw [HermitianMat.le_iff, ← diagonal_sub, diagonal_mat, Matrix.posSemidef_diagonal_iff]
-  simp [Pi.le_def, sub_nonneg]
-
-@[simp]
-lemma diagonal_nonneg {f : n → ℝ} : 0 ≤ diagonal 𝕜 f ↔ 0 ≤ f := by
-  rw [← diagonal_zero, diagonal_le_diagonal]
 
 end diagonal
 
@@ -264,20 +239,6 @@ lemma trace_conj_le {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
   rw [← HermitianMat.inner_one (A.conj M), HermitianMat.inner_conj_left,
     ← HermitianMat.inner_one A]
   exact HermitianMat.inner_mono hA (HermitianMat.conj_one_le_one Mᴴ (by simpa using hM))
-
-@[fun_prop]
-lemma continuous_trace {n : Type*} [Fintype n] :
-    Continuous (HermitianMat.trace (α := ℂ) (n := n)) :=
-  RCLike.continuous_re.comp HermitianMat.continuous_mat.matrix_trace
-
-/-- conj is continuous in its right argument. -/
-@[fun_prop]
-lemma continuous_conj_right {α m n : Type*} [CommRing α] [StarRing α] [Fintype n]
-    [TopologicalSpace α] [IsTopologicalRing α] (B : Matrix m n α) :
-    Continuous (HermitianMat.conj B) := by
-  suffices Continuous (fun A : HermitianMat _ α ↦ B * A.mat * Bᴴ) by
-    exact this.subtype_mk _
-  fun_prop
 
 end HermitianMat
 

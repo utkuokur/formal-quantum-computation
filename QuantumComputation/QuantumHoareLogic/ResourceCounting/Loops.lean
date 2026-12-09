@@ -12,6 +12,8 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
+
+Modified for QLP-Bench (2026-12-09): ported to Lean, Mathlib and Physlib v4.36.0.
 -/
 module
 
@@ -113,7 +115,7 @@ theorem expectedCost_qWhile_le {model : CostModel d} {body : QProg Var d} {bound
     expectedCost model (.qWhile guard body) state ≤
       expectedIterations guard body state * bound := by
   rw [expectedCost_qWhile_eq_tsum, expectedIterations, ← ENNReal.tsum_mul_right]
-  exact ENNReal.tsum_le_tsum fun n ↦ hbody _
+  exact tsum_le_tsum fun n ↦ hbody _
 
 theorem CostBound.qWhile {model : CostModel d}
     {guard : Store Var → Prop} [DecidablePred guard] {body : QProg Var d}
@@ -227,7 +229,7 @@ theorem expectedIterations_eq_add_geometric {guard : Store Var → Prop} [Decida
       q * (activeIter guard body (n + 1) state).trace) :
     expectedIterations guard body state = (activeIter guard body 0 state).trace +
       (activeIter guard body 1 state).trace * (1 - q)⁻¹ := by
-  rw [expectedIterations, tsum_eq_zero_add' ENNReal.summable]
+  rw [expectedIterations, tsum_eq_zero_add' CompleteLattice.summable]
   exact congrArg _ (ENNReal.tsum_eq_mul_inv_of_succ h)
 
 /-- If `body` is lossless and reaches `¬ guard` with probability exactly `p` from every state,

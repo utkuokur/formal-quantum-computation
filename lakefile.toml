@@ -1,3 +1,5 @@
+# Modified for QLP-Bench (2026-12-09): Lean, Mathlib and Physlib v4.36.0; Physlib is required
+# under its declared package name `Physlib`.
 name = "formal-quantum-computation"
 version = "0.1.0"
 keywords = ["math"]
@@ -16,12 +18,14 @@ weak.linter.style.header = false
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
-rev = "v4.35.0"
+rev = "v4.36.0"
 
 [[require]]
-name = "physlib"
+# Physlib declares its package name as "Physlib"; the same name is used in QLP-Bench, so that
+# a project requiring both shares one copy.
+name = "Physlib"
 git = "https://github.com/leanprover-community/physlib"
-rev = "v4.35.0"
+rev = "v4.36.0"
 
 [[lean_lib]]
 name = "QuantumComputation"

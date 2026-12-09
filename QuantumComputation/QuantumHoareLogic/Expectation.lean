@@ -12,6 +12,8 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
+
+Modified for QLP-Bench (2026-12-09): ported to Lean, Mathlib and Physlib v4.36.0.
 -/
 module
 
@@ -218,7 +220,8 @@ theorem tendsto_expect_state_ωSup
     rw [Real.norm_eq_abs, abs_of_nonneg (expect_term_nonneg (c n) θ σ)]
     grw [expect_term_le_trace, OmegaCompletePartialOrder.le_ωSup c n σ]
 
-@[simp]
+/-- Not a simp lemma since Mathlib v4.36: there `Pi.ωSup_def` is one and rewrites the left-hand
+side first. Use it as `simp [-Pi.ωSup_def, expect_assertion_ωSup]`. -/
 theorem expect_assertion_ωSup
     (c : OmegaCompletePartialOrder.Chain (CQAssertion State d)) (Δ : CQState State d) :
     𝔼[Δ ⊨ OmegaCompletePartialOrder.ωSup c] = ⨆ n, 𝔼[Δ ⊨ c n] :=

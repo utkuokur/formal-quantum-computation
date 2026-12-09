@@ -12,6 +12,8 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
+
+Modified for QLP-Bench (2026-12-09): ported to Lean, Mathlib and Physlib v4.36.0.
 -/
 module
 
@@ -465,7 +467,7 @@ theorem expect_wp (c : QProg Var d) (Δ : CQState (Store Var) d) (Ψ : CQAsserti
   | qAssign U => simp [expect_qAssign]
   | qSeq c₁ c₂ ih₁ ih₂ => simp [ih₁, ih₂]
   | qIf b c₁ c₂ ih₁ ih₂ => simp [expect_ite_partition, ih₁, ih₂]
-  | qWhile b c ih => simp [expect_whileRecWP _ _ _ ih]
+  | qWhile b c ih => simp [-Pi.ωSup_def, expect_assertion_ωSup, expect_whileRecWP _ _ _ ih]
 
 theorem wp_soundness {c : QProg Var d} {Δ : CQState (Store Var) d} {Ψ : CQAssertion (Store Var) d} :
     𝔼[Δ ⊨ wp c Ψ] ≤ 𝔼[(interp c).toStateFun Δ ⊨ Ψ] := by

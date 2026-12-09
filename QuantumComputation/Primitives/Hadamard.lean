@@ -12,6 +12,8 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
+
+Modified for QLP-Bench (2026-12-09): ported to Lean, Mathlib and Physlib v4.36.0.
 -/
 module
 
@@ -74,7 +76,7 @@ theorem walshMatrix_mul_transpose [DecidableEq m] :
   ext j k
   trans ∑ x, walshChar m (j + k) x
   · simp_rw [Matrix.mul_apply, Matrix.transpose_apply, walshMatrix_apply, ← Units.val_mul,
-      ← AddChar.mul_apply, ← AddChar.map_add_eq_mul]
+      ← mul_apply, ← AddChar.map_add_eq_mul]
   · have h0 : (Units.coeHom ℤ).compAddChar (walshChar m 0) = 0 := by ext; simp
     have hsum := ((Units.coeHom ℤ).compAddChar (walshChar m (j + k))).sum_eq_ite
     simp_rw [((Units.coeHom ℤ).compAddChar_injective_right Units.val_injective).eq_iff' h0,

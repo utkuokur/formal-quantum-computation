@@ -36,9 +36,11 @@ jobs:
           lint: false
 
       # Cache only build outputs that `lake exe cache get` does not provide:
-      # this repository's and physlib's (~100 MB). Caching the whole `.lake`
+      # this repository's and Physlib's (~100 MB). Caching the whole `.lake`
       # (6-7 GB, mostly Mathlib) made the cache restore and save the slowest
       # steps of the job.
+      # QLP-Bench fork (2026-12-09): the Physlib package directory is `Physlib`, its declared
+      # package name (upstream requires it as `physlib`).
       - name: Restore build cache
         id: cache-restore
         # Same pin as lean-action.
@@ -46,7 +48,7 @@ jobs:
         with:
           path: |
             .lake/build
-            .lake/packages/physlib/.lake/build
+            .lake/packages/Physlib/.lake/build
           key: lake-build-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
           restore-keys: lake-build-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
 
@@ -62,5 +64,5 @@ jobs:
         with:
           path: |
             .lake/build
-            .lake/packages/physlib/.lake/build
+            .lake/packages/Physlib/.lake/build
           key: ${{ steps.cache-restore.outputs.cache-primary-key }}

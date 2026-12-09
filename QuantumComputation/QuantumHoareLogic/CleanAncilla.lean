@@ -12,6 +12,8 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
+
+Modified for QLP-Bench (2026-12-09): ported to Lean, Mathlib and Physlib v4.36.0.
 -/
 module
 
@@ -106,7 +108,7 @@ noncomputable def RealizesCleanSubroutineOnEncoding
       (Fin.castLEEmb (Nat.pow_le_pow_right (by decide) (Nat.le_add_right k m)))
   -- Enumerate the valid target-register basis indices.
   let validOutcomes :=
-    @Finset.filter _ validInputs
+    @Finset.filter _ (· ∈ validInputs)
       (fun outcome ↦ Classical.propDecidable (outcome ∈ validInputs))
       Finset.univ
   -- There exists a unitary extension, arbitrary outside valid data with zero workspace.

@@ -12,6 +12,8 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
+
+Modified for QLP-Bench (2026-12-09): ported to Lean, Mathlib and Physlib v4.36.0.
 -/
 module
 
@@ -61,22 +63,9 @@ theorem ENNReal.tsum_eq_mul_inv_of_succ {f : ℕ → ℝ≥0∞} {q : ℝ≥0∞
 namespace Matrix
 variable {α n R : Type*}
 
-lemma IsHermitian.of_hasSum
-    [NonUnitalNonAssocSemiring R] [TopologicalSpace R] [StarRing R] [ContinuousStar R] [T2Space R]
-    {f : α → Matrix n n R} {a : Matrix n n R} {L : SummationFilter α} [L.NeBot]
-    (h : HasSum f a L) (hf : ∀ i, (f i).IsHermitian) :
-    a.IsHermitian :=
-  h.star.unique (by simpa only [show ∀ i, star (f i) = f i from hf] using h)
-
 lemma isClosed_isHermitian [TopologicalSpace R] [Star R] [ContinuousStar R] [T2Space R] :
     IsClosed {A : Matrix n n R | IsHermitian A} :=
   isClosed_eq continuous_star continuous_id
-
-lemma IsHermitian.tsum
-    [AddCommMonoid R] [TopologicalSpace R] [StarAddMonoid R] [ContinuousStar R] [T2Space R]
-    {L : SummationFilter α} {f : α → Matrix n n R} (hf : ∀ i, (f i).IsHermitian) :
-    (∑'[L] a, f a).IsHermitian :=
-  conjTranspose_tsum.trans (tsum_congr hf)
 
 lemma PosSemidef.of_hasSum
     [Ring R] [TopologicalSpace R] [StarRing R] [IsTopologicalSemiring R] [PartialOrder R]
@@ -111,23 +100,6 @@ open scoped MatrixOrder in
 protected lemma tsum_nonneg {𝕜 : Type*} [RCLike 𝕜] {f : α → Matrix n n 𝕜} (hf : ∀ i, 0 ≤ f i) :
     0 ≤ ∑' a, f a :=
   tsum_nonneg hf
-
-section trace
-variable [Fintype n] [TopologicalSpace R] [AddCommMonoid R] [ContinuousAdd R]
-
-lemma _root_.HasSum.matrix_trace {f : α → Matrix n n R} {a : Matrix n n R} (hf : HasSum f a) :
-    HasSum (fun a => (f a).trace) a.trace :=
-  hf.map (traceAddMonoidHom n R) (.matrix_trace <| continuous_id)
-
-lemma _root_.Summable.matrix_trace {f : α → Matrix n n R} (hf : Summable f) :
-    Summable (fun a => (f a).trace) :=
-  hf.hasSum.matrix_trace.summable
-
-lemma trace_tsum [T2Space R] {f : α → Matrix n n R} (hf : Summable f) :
-    (∑' a, f a).trace = ∑' a, (f a).trace :=
-  hf.hasSum.matrix_trace.tsum_eq.symm
-
-end trace
 
 end Matrix
 

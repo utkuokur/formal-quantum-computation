@@ -12,6 +12,8 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
+
+Modified for QLP-Bench (2026-12-09): ported to Lean, Mathlib and Physlib v4.36.0.
 -/
 module
 
@@ -55,8 +57,10 @@ private lemma pdoSet_subset_Icc [DecidableEq d] : pdoSet d ⊆ Set.Icc 0 1 := fu
 variable (d) in
 private lemma pdoSet_isCompact : IsCompact (pdoSet d) := by
   have hclosed : IsClosed (pdoSet d) := by
-    apply HermitianMat.isClosed_nonneg.inter
-    exact isClosed_Iic.preimage HermitianMat.continuous_trace
+    rw [show pdoSet d = {A | 0 ≤ A} ∩ HermitianMat.trace ⁻¹' Set.Iic 1 from
+      Set.ext fun A ↦ by simp [pdoSet]]
+    exact HermitianMat.isClosed_nonneg.inter
+      (isClosed_Iic.preimage HermitianMat.continuous_trace)
   classical
   exact IsCompact.of_isClosed_subset HermitianMat.unitInterval_IsCompact hclosed pdoSet_subset_Icc
 

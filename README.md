@@ -2,6 +2,8 @@
 
 [![arXiv](https://img.shields.io/badge/arXiv-2611.09822-b31b1b.svg?logo=arxiv&logoColor=white)](https://arxiv.org/abs/2611.09822)
 
+> **QLP-Bench fork.** This is a fork of [google-deepmind/formal-quantum-computation](https://github.com/google-deepmind/formal-quantum-computation) at commit `489edc7`, ported to Lean, Mathlib and Physlib v4.36.0 for use as a dependency of [QLP-Bench](https://github.com/qlp-bench/qlp-bench). Changed files: `lean-toolchain`, `lakefile.toml` (versions; Physlib is required under its declared package name `Physlib`), `lake-manifest.json`, `.github/workflows/lean_action_ci.yml` (cache path of Physlib), this README, and the Lean files whose header says "Modified for QLP-Bench": lemmas that Mathlib or Physlib now provide were removed, and proofs were adapted to Mathlib v4.36.0 (sets are now a structure, `Pi.ωSup_def` is a simp lemma, three deprecated names, one false-positive linter warning switched off). No theorem statement was changed; one definition (`RealizesCleanSubroutineOnEncoding`) now writes its filter predicate as `(· ∈ validInputs)`, which means the same; `expect_assertion_ωSup` is no longer a simp lemma (use `simp [-Pi.ωSup_def, expect_assertion_ωSup]`). The license is unchanged (Apache 2.0, see `LICENSE`).
+
 A [Lean 4](https://leanprover.github.io/lean4/doc/whatIsLean.html) library for formally specifying and verifying quantum programs, grounded in quantum Hoare logic with classical variables.
 
 ## Overview

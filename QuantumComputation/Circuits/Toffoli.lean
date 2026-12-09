@@ -12,6 +12,8 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
+
+Modified for QLP-Bench (2026-12-09): ported to Lean, Mathlib and Physlib v4.36.0.
 -/
 module
 
@@ -412,6 +414,9 @@ private theorem ket_projector_one (q : Wire n) (β : BitAssignment n) :
 private noncomputable def phase4T (c₁ c₂ a : ZMod 2) : ℂ :=
   bitPhaseT (a + c₂ + c₁) * bitPhaseTInv (a + c₂) * bitPhaseT a * bitPhaseTInv (a + c₁)
 
+-- The `try ring1` below is needed (some branches are closed by `simp only`, others need
+-- `ring1`); since v4.36 the unused-tactic linter wrongly reports it, and CI uses `--wfail`.
+set_option linter.unusedTactic false in
 private theorem phase4T_eq (c₁ c₂ a : ZMod 2) :
     phase4T c₁ c₂ a =
       if c₁ * c₂ = 0 then 1 else if a = 0 then -Complex.I else Complex.I := by
